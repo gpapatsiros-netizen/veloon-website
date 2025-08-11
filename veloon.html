@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Veloon — eBike Rentals (Booking)</title>
+  <meta name="description" content="Veloon e-bike rentals — booking system"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #f6de55;
+      --bg: #111e39;
+      --card: #1a2a4a;
+      --muted: #a0a8b8;
+      --text: #ffffff;
+      --maxw: 1100px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: var(--bg);
+      margin: 0;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: var(--maxw);
+      margin: 28px auto;
+      padding: 0 16px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      padding: 12px;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 140px;
+      height: 50px;
+      background: rgba(246,222,85,0.1);
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-weight: 700;
+      border: 1px solid rgba(246,222,85,0.3);
+    }
+    .logo img {
+      max-height: 46px;
+      max-width: 140px;
+      display: block;
+    }
+    nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+    nav a:hover {
+      background: rgba(246,222,85,0.1);
+    }
+    .hero {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      margin-top: 18px;
+    }
+    .hero .intro {
+      flex: 1;
+      background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('veloon-bg.jpg') center/cover;
+      padding: 28px;
+      border-radius: 10px;
+      color: white;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 16px;
+      margin-top: 18px;
+    }
+    @media (max-width: 1000px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .card {
+      background: var(--card);
+      padding: 14px;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    h1, h2, h3 {
+      color: var(--text);
+    }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+    h2 {
+      margin: 0 0 10px 0;
+    }
+    .bikes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .bike-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bike-card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #1a2a4a;
+    }
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .btn {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 0;
+      background: var(--accent);
+      color: #111e39;
+      text-decoration: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: opacity 0.2s;
+    }
+    .btn:hover {
+      opacity: 0.9;
+    }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid rgba(246,222,85,0.3);
+      color: var(--accent);
+    }
+    form.booking {
+      display: grid;
+      gap: 10px;
+    }
+    label {
+      font-size: 13px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(246,222,85,0.2);
+      background: rgba(0,0,0,0.2);
+      color: white;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 700px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+    table.pricelist {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    table.pricelist th,
+    table.pricelist td {
+      padding: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      text-align: left;
+    }
+    table.pricelist th {
+      background: rgba(246,222,85,0.1);
+      color: var(--accent);
+    }
+    .bookings-list {
+      margin-top: 12px;
+    }
+    table.bookings {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table.bookings th,
+    table.bookings td {
+      padding: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      text-align: left;
+      font-size: 13px;
+    }
+    footer {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .small-muted {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    #estimated {
+      color: var(--accent);
+      font-size: 18px;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" id="logoWrap" aria-hidden="false">
+          <img id="siteLogo" src="logo.png" alt="Veloon logo" onerror="this.style.display='none'">
+          <span id="logoFallback" style="display:none">VELOON</span>
+        </div>
+        <div>
+          <div style="font-weight:700;color:var(--accent)">veloon</div>
+          <div class="small-muted">eBike rentals — Messolongi</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#booking">Book Now</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="intro card">
+        <h1>Veloon — eBike Rentals in Messolongi</h1>
+        <p class="small-muted" style="margin-top:8px">Reserve now online and explore Messolonghi through an electric bike ride.</p>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="document.getElementById('bookingAnchor').scrollIntoView({behavior:'smooth'})">Reserve a bike</button>
+        </div>
+      </div>
+
+      <aside style="width:360px">
+        <div class="card">
+          <h2>Price list</h2>
+          <table class="pricelist" aria-hidden="false">
+            <thead>
+              <tr><th>Category</th><th>Hourly</th><th>3-Hour</th><th>Daily</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>KTM Bikes</td><td>€5</td><td>€12</td><td>€25</td></tr>
+              <tr><td>Ducati e-Scrambler</td><td>€5</td><td>€12</td><td>€25</td></tr>
+              <tr><td>Moustache Standard</td><td>€5</td><td>€12</td><td>€25</td></tr>
+              <tr><td>Moustache X-Road</td><td>€6</td><td>€15</td><td>€27</td></tr>
+            </tbody>
+          </table>
+
+          <h3 style="margin-top:12px">Accessories</h3>
+          <ul style="margin:6px 0 0 18px;color:var(--muted)">
+            <li>Basket: €2</li>
+            <li>Seat: €5</li>
+            <li>Mirror: €2</li>
+            <li>Locker: €2</li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+
+    <div class="grid" style="margin-top:18px">
+      <main>
+        <h2>Our Bikes</h2>
+        <p class="small-muted">Click <strong>Choose</strong> to preselect a bike in the booking form.</p>
+
+        <div class="bikes card" id="bikesContainer">
+          <!-- Bike cards rendered by JS -->
+        </div>
+
+        <section class="card bookings-list" style="margin-top:12px">
+          <h3>Your Reservations</h3>
+          <div style="margin-top:12px;overflow:auto">
+            <table class="bookings" id="bookingsTable" aria-live="polite">
+              <thead><tr><th>When</th><th>Bike</th><th>Name</th><th>Hours</th><th>Total</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <aside>
+        <div class="card" id="bookingAnchor">
+          <h2 id="booking">Booking</h2>
+          <form id="bookingForm" class="booking" autocomplete="off">
+            <div class="row">
+              <div>
+                <label for="name">Full name</label>
+                <input id="name" name="name" type="text" placeholder="Your name" required />
+              </div>
+              <div>
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" placeholder="you@example.com" required />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="phone">Phone</label>
+                <input id="phone" name="phone" type="tel" placeholder="+30 69x xxx xxxx" />
+              </div>
+              <div>
+                <label for="bike">Select bike</label>
+                <select id="bike" name="bike" required>
+                  <option value="" disabled selected>Choose a bike</option>
+                  <!-- Options added by JavaScript -->
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="date">Date</label>
+                <input id="date" name="date" type="date" required/>
+              </div>
+              <div>
+                <label for="time">Start time</label>
+                <input id="time" name="time" type="time" required/>
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="hours">Duration (hours)</label>
+                <input id="hours" name="hours" type="number" min="1" max="720" value="4" required />
+                <div class="small-muted" style="margin-top:6px">
+                  Special rates: 3-hour block (€12/€15). Daily rate applies for ≥7 hours.
+                </div>
+              </div>
+              <div>
+                <label>Add accessories</label>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <label><input type="checkbox" id="acc_basket" value="basket"> Basket (+€2)</label>
+                  <label><input type="checkbox" id="acc_seat" value="seat"> Seat (+€5)</label>
+                  <label><input type="checkbox" id="acc_mirror" value="mirror"> Mirror (+€2)</label>
+                  <label><input type="checkbox" id="acc_locker" value="locker"> Locker (+€2)</label>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:6px">
+              <div>
+                <p style="margin:0;color:var(--muted)">Estimated price: <strong id="estimated">€0.00</strong></p>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button type="submit" class="btn">Reserve (pay on arrival)</button>
+                <button type="button" id="reservePay" class="btn" style="background:#0369a1">Reserve &amp; mock-pay</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Contact</h3>
+          <div class="small-muted" style="line-height:1.6">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              8 Chrysogelou, Messolonghi 30200
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+              Tel: <a href="tel:+302631022220">26310 22220</a>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              Email: <a href="mailto:veloon.ebikes@gmail.com">veloon.ebikes@gmail.com</a>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              Instagram: <a href="https://instagram.com/veloon.ebikes" target="_blank">@veloon.ebikes</a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <p>&copy; 2025 Veloon — All Rights Reserved</p>
+    </footer>
+  </div>
+
+  <script>
+    // Bike Data
+    const BIKES = [
+      { 
+        id: 'ktm-macina-sport', 
+        name: 'KTM Macina Sport', 
+        type: 'ktm', 
+        hourly: 5, 
+        threeHour: 12,
+        daily: 25, 
+        img: 'ktm-macina-sport.jpg', 
+        desc: 'Sport e-bike — trail-capable' 
+      },
+      { 
+        id: 'ktm-macina-fun', 
+        name: 'KTM Macina Fun', 
+        type: 'ktm', 
+        hourly: 5, 
+        threeHour: 12,
+        daily: 25, 
+        img: 'ktm-macina-fun.jpg', 
+        desc: 'City/Trekking e-bike' 
+      },
+      { 
+        id: 'ktm-macina-cross', 
+        name: 'KTM Macina Cross', 
+        type: 'ktm', 
+        hourly: 5, 
+        threeHour: 12,
+        daily: 25, 
+        img: 'ktm-macina-cross.jpg', 
+        desc: 'Off-Road e-bike' 
+      },
+      { 
+        id: 'ktm-aera', 
+        name: 'KTM Aera', 
+        type: 'ktm', 
+        hourly: 5, 
+        threeHour: 12,
+        daily: 25, 
+        img: 'ktm-aera.jpg', 
+        desc: 'Trekking/Off-Road hybrid' 
+      },
+      { 
+        id: 'ducati-e-scrambler', 
+        name: 'Ducati e-Scrambler', 
+        type: 'ducati', 
+        hourly: 5, 
+        threeHour: 12,
+        daily: 25, 
+        img: 'ducati-e-scrambler.jpg', 
+        desc: 'Stylish retro e-bike' 
+      },
+      { 
+        id: 'moustache-lundi', 
+        name: 'Moustache Lundi', 
+        type: 'moustache', 
+        hourly: 5, 
+        threeHour: 12,
+        daily: 25, 
+        img: 'moustache-lundi.jpg', 
+        desc: 'Urban commuter' 
+      },
+      { 
+        id: 'moustache-samedi', 
+        name: 'Moustache Samedi Titanium', 
+        type: 'moustache', 
+        hourly: 5, 
+        threeHour: 12,
+        daily: 25, 
+        img: 'moustache-samedi.jpg', 
+        desc: 'Premium City/Trekking' 
+      },
+      { 
+        id: 'moustache-xroad', 
+        name: 'Moustache X-Road 2/3', 
+        type: 'moustache-xroad', 
+        hourly: 6, 
+        threeHour: 15,
+        daily: 27, 
+        img: 'moustache-xroad.jpg', 
+        desc: 'Off-Road performance' 
+      }
+    ];
+
+    // Accessory prices
+    const ACCESSORY_PRICES = { 
+      basket: 2,
+      seat: 5, 
+      mirror: 2, 
+      locker: 2 
+    };
+
+    // Utilities
+    const $ = (s, el = document) => el.querySelector(s);
+    const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+    const formatMoney = v => '€' + v.toFixed(2);
+    const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    // Load persisted images
+    function loadPersistedImage(key, fallback) {
+      try { 
+        const d = localStorage.getItem(key); 
+        return d ? d : fallback; 
+      } catch(e){ 
+        return fallback; 
+      }
+    }
+
+    // Render bikes
+    function renderBikes() {
+      const container = $('#bikesContainer');
+      container.innerHTML = BIKES.map(b => {
+        const persisted = loadPersistedImage('img_' + b.id, b.img);
+        return `
+          <article class="bike-card card" data-id="${b.id}">
+            <img id="img_${b.id}" src="${persisted}" alt="${b.name}" onerror="this.onerror=null;this.src='placeholder-bike.jpg'">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+              <div>
+                <div style="font-weight:700">${b.name}</div>
+                <div class="small-muted">${b.desc}</div>
+                <div style="margin-top:6px;font-weight:600">
+                  ${formatMoney(b.hourly)}/h • ${formatMoney(b.threeHour)}/3h • ${formatMoney(b.daily)}/day
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+                <button class="btn" data-action="choose" data-id="${b.id}">Choose</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Populate bike select dropdown
+      const sel = $('#bike');
+      sel.innerHTML = BIKES.map(b => 
+        `<option value="${b.id}">${b.name} (${formatMoney(b.hourly)}/h)</option>`
+      ).join('');
+      sel.insertAdjacentHTML('afterbegin', '<option value="" disabled selected>Choose a bike</option>');
+
+      // Wire choose buttons
+      $$('.bike-card button[data-action="choose"]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const id = btn.dataset.id;
+          $('#bike').value = id;
+          updateEstimate();
+          try { 
+            document.getElementById('bookingAnchor').scrollIntoView({behavior:'smooth'}); 
+          } catch(e){}
+        });
+      });
+    }
+
+    // Get bike by ID
+    function getBikeById(id) { 
+      return BIKES.find(b => b.id === id); 
+    }
+
+    // Pricing logic
+    function calcTotalFromHours(bikeId, totalHours, accessories) {
+      const bike = getBikeById(bikeId);
+      if (!bike) return 0;
+
+      let total = 0;
+
+      // 1-3 hours
+      if (totalHours <= 3) {
+        total = totalHours === 3 ? bike.threeHour : bike.hourly * totalHours;
+      }
+      // 4-6 hours
+      else if (totalHours <= 6) {
+        total = bike.threeHour + (bike.hourly * (totalHours - 3));
+      }
+      // 7+ hours (daily rate rules)
+      else {
+        const fullDays = Math.floor(totalHours / 24);
+        let remainder = totalHours - fullDays * 24;
+        total += fullDays * bike.daily;
+
+        if (remainder > 0) {
+          if (remainder >= 7) {
+            total += bike.daily;
+          } else if (remainder <= 6) {
+            total += bike.threeHour + (bike.hourly * (remainder - 3));
+          }
+        }
+      }
+
+      // Add accessories
+      if (accessories) {
+        if (accessories.basket) total += ACCESSORY_PRICES.basket;
+        if (accessories.seat) total += ACCESSORY_PRICES.seat;
+        if (accessories.mirror) total += ACCESSORY_PRICES.mirror;
+        if (accessories.locker) total += ACCESSORY_PRICES.locker;
+      }
+
+      return total;
+    }
+
+    // Update price estimate
+    function updateEstimate() {
+      const bikeId = $('#bike').value;
+      const hours = Number($('#hours').value) || 0;
+      const accessories = {
+        basket: $('#acc_basket').checked,
+        seat: $('#acc_seat').checked,
+        mirror: $('#acc_mirror').checked,
+        locker: $('#acc_locker').checked
+      };
+      
+      if (!bikeId) {
+        $('#estimated').textContent = 'Select a bike';
+        return;
+      }
+
+      const total = calcTotalFromHours(bikeId, hours, accessories);
+      $('#estimated').textContent = formatMoney(total);
+    }
+
+    // Booking storage
+    function loadBookings() { 
+      try { 
+        return JSON.parse(localStorage.getItem('veloon_bookings') || '[]'); 
+      } catch(e){ 
+        return []; 
+      } 
+    }
+    
+    function saveBookings(arr) { 
+      localStorage.setItem('veloon_bookings', JSON.stringify(arr)); 
+      renderBookingsTable(); 
+    }
+    
+    function addBooking(b) { 
+      const arr = loadBookings(); 
+      arr.push(b); 
+      saveBookings(arr); 
+    }
+
+    // Render bookings table
+    function renderBookingsTable() {
+      const tbody = $('#bookingsTable tbody');
+      const arr = loadBookings().slice().reverse();
+      
+      if (arr.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">No bookings yet.</td></tr>`;
+        return;
+      }
+      
+      tbody.innerHTML = arr.map(b => {
+        const when = new Date(b.date + 'T' + b.time).toLocaleString();
+        const bike = (getBikeById(b.bike) || {}).name || b.bike;
+        return `
+          <tr>
+            <td>${when}</td>
+            <td>${escapeHtml(bike)}</td>
+            <td>${escapeHtml(b.name)}</td>
+            <td>${b.hours}</td>
+            <td>${formatMoney(b.total)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Handle booking submission
+    function handleBooking(mockPay) {
+      const name = $('#name').value.trim();
+      const email = $('#email').value.trim();
+      const phone = $('#phone').value.trim();
+      const bike = $('#bike').value;
+      const date = $('#date').value;
+      const time = $('#time').value;
+      const hours = Number($('#hours').value) || 1;
+      const accessories = {
+        basket: $('#acc_basket').checked,
+        seat: $('#acc_seat').checked,
+        mirror: $('#acc_mirror').checked,
+        locker: $('#acc_locker').checked
+      };
+
+      if (!name || !email || !bike || !date || !time) {
+        alert('Please fill name, email, bike, date and time.'); 
+        return;
+      }
+
+      const when = new Date(date + 'T' + time);
+      const now = new Date();
+      if (when < now) { 
+        alert('Please choose a date/time in the future.'); 
+        return; 
+      }
+
+      const total = calcTotalFromHours(bike, hours, accessories);
+      const booking = {
+        id: 'v_' + Date.now(),
+        name, email, phone, bike, date, time, hours, 
+        accessories, total, 
+        status: mockPay ? 'paid' : 'reserved', 
+        createdAt: new Date().toISOString()
+      };
+
+      addBooking(booking);
+
+      const msg = mockPay 
+        ? `Thank you — booking confirmed and MOCK-paid.\nBooking id: ${booking.id}\nTotal: ${formatMoney(total)}` 
+        : `Thank you — booking reserved.\nBooking id: ${booking.id}\nPlease pay on arrival.\nTotal: ${formatMoney(total)}`;
+      alert(msg);
+
+      // Reset form (keep name/email)
+      $('#bike').value = '';
+      $('#hours').value = 4;
+      $('#acc_basket').checked = false;
+      $('#acc_seat').checked = false;
+      $('#acc_mirror').checked = false;
+      $('#acc_locker').checked = false;
+      $('#date').value = '';
+      $('#time').value = '';
+      updateEstimate();
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+      renderBikes();
+      renderBookingsTable();
+
+      // Set min date to today
+      const today = new Date();
+      const y = today.getFullYear();
+      const m = String(today.getMonth() + 1).padStart(2, '0');
+      const d = String(today.getDate()).padStart(2, '0');
+      $('#date').min = `${y}-${m}-${d}`;
+      $('#date').value = `${y}-${m}-${d}`;
+
+      // Set default time to current hour +1
+      const hours = String(today.getHours() + 1).padStart(2, '0');
+      $('#time').value = `${hours}:00`;
+
+      // Wire form events
+      $('#bike').addEventListener('change', updateEstimate);
+      $('#hours').addEventListener('input', updateEstimate);
+      $('#acc_basket').addEventListener('change', updateEstimate);
+      $('#acc_seat').addEventListener('change', updateEstimate);
+      $('#acc_mirror').addEventListener('change', updateEstimate);
+      $('#acc_locker').addEventListener('change', updateEstimate);
+
+      $('#bookingForm').addEventListener('submit', e => {
+        e.preventDefault();
+        handleBooking(false);
+      });
+
+      $('#reservePay').addEventListener('click', () => handleBooking(true));
+
+      // Initial estimate
+      updateEstimate();
+    });
+  </script>
+</body>
+</html>
